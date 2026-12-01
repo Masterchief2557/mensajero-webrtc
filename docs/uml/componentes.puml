@@ -1,0 +1,33 @@
+@startuml componentes
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam ComponentBackgroundColor #EAF2FB
+skinparam ComponentBorderColor #1B5E9E
+package "Navegador (cliente web, JS puro)" {
+  component [Interfaz web\n(HTML/CSS)] as UI
+  component [Señalización\n(WebSocket)] as SIG
+  component [Conexión entre pares\nRTCPeerConnection] as PC
+  component [Captura de medios\ngetUserMedia] as MED
+  component [Chat] as CHAT
+  component [Transferencia de archivos\n(fragmentos + SHA-256)] as FILE
+}
+package "Nodo (VM Ubuntu) - servidor Python/aiohttp" {
+  component [Servidor web estático\nHTTPS :8443] as WEB
+  component [Servicio de señalización\nsalas + relay /ws] as SRV
+  component [Enlace entre nodos\n/nodo] as LINK
+}
+component [STUN\n(público)] as STUN
+UI --> MED
+UI --> CHAT
+UI --> FILE
+MED --> PC : pistas
+CHAT --> PC : DataChannel "chat"
+FILE --> PC : DataChannel "archivos"
+PC --> SIG : offer/answer/candidate
+SIG -down-> SRV : WSS JSON
+UI -down-> WEB : HTTPS
+SRV -right-> LINK
+LINK -right-> [Nodo remoto] : WSS /nodo
+PC ..> STUN : ICE (UDP 19302)
+@enduml

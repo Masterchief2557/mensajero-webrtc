@@ -1,0 +1,16 @@
+@startuml estados_conexion
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 11
+[*] --> Desconectado
+Desconectado --> EnSala : join
+EnSala --> Negociando : peer-joined / joined(peers)
+Negociando --> P2P : connectionState = connected
+P2P --> EnLlamada : Llamar / Contestar
+EnLlamada --> P2P : Colgar / bye
+P2P --> Negociando : failed -> restartIce
+Negociando --> EnSala : peer-left
+P2P --> EnSala : peer-left
+EnLlamada --> EnSala : peer-left
+EnSala --> Desconectado : WebSocket cerrado
+@enduml

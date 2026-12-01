@@ -1,0 +1,27 @@
+@startuml secuencia_archivo
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 11
+participant "Emisor" as E
+participant "DataChannel 'archivos'\n(SCTP fiable y ordenado)" as DC
+participant "Receptor" as R
+E -> E : file.arrayBuffer() + SHA-256
+E -> DC : JSON meta {id,name,size,mime,sha256}
+DC --> R : meta
+loop mientras offset < size
+  alt bufferedAmount > 1 MiB
+    E -> E : esperar evento bufferedamountlow
+  end
+  E -> DC : send(fragmento 16 KiB)
+  DC --> R : fragmento
+  R -> R : acumular + barra de progreso
+end
+E -> DC : JSON end {id}
+DC --> R : end
+R -> R : verificar tamaño y SHA-256
+alt coincide
+  R -> R : Blob -> vista previa / descarga
+else no coincide / canal cerrado
+  R -> R : mostrar error visible
+end
+@enduml

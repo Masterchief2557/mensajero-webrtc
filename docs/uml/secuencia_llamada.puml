@@ -1,0 +1,31 @@
+@startuml secuencia_llamada
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 11
+participant "Navegador A\n(inicia: id menor)" as A
+participant "nodoa" as SA
+participant "nodob" as SB
+participant "Navegador B" as B
+A -> SA : join {room,name}
+SA --> A : joined {id,peers:[]}
+B -> SB : join {room,name}
+SB --> B : joined
+SB -> SA : (enlace) join
+SA --> A : peer-joined
+A -> A : new RTCPeerConnection\ncreateDataChannel
+A -> SA : offer (SDP)
+SA -> SB : relay offer
+SB --> B : offer
+B -> B : setRemoteDescription\nsetLocalDescription
+B -> SB : answer (SDP)
+SB -> SA : relay answer
+SA --> A : answer
+A <-> B : candidatos ICE (candidate) vía nodos
+A <-> B : STUN: conectividad ICE -> DTLS -> medios y DataChannel P2P
+A -> SA : call-invite  (clic en Llamar + getUserMedia)
+SA -> SB : relay
+SB --> B : call-invite -> "Contestar"
+B -> B : getUserMedia + addTrack
+B -> SB : offer (renegociación)\n[perfect negotiation]
+note over A,B : Si ambos renegocian a la vez (glare),\nel "polite" hace rollback.
+@enduml

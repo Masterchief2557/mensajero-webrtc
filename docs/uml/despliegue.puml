@@ -1,0 +1,22 @@
+@startuml despliegue
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 11
+node "Equipo anfitrión (Windows + VirtualBox + Vagrant)" as H {
+  node "Navegador A (Chrome)" as NA
+  node "Navegador B (Chrome)" as NB
+  node "VM nodoa\nUbuntu 22.04 · 192.168.56.10\nsystemd: mensajero.service (Python)" as A
+  node "VM nodob\nUbuntu 22.04 · 192.168.56.11\nsystemd: mensajero.service (Python)" as B
+  cloud "Red solo-anfitrión\n192.168.56.0/24" as NET
+}
+cloud "Internet" as INET
+node "STUN público\nstun.l.google.com" as STUN
+NA -- NET : HTTPS + WSS\nTCP 8443
+NB -- NET : HTTPS + WSS\nTCP 8443
+NET -- A
+NET -- B
+A <--> B : WSS /nodo (TCP 8443)\npor nombre (/etc/hosts)
+NA <..> NB : WebRTC P2P\nSRTP / SCTP sobre DTLS/UDP (puertos efímeros)
+NA ..> STUN : STUN UDP 19302
+A ..> INET : NAT VirtualBox\n(apt, SSH 22)
+@enduml
