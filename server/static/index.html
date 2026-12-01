@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mensajero WebRTC · UTP</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Mensajero WebRTC</h1>
+  <div class="estado">
+    <span id="nodo">sin conexión</span>
+    <span id="punto" class="punto off" title="Estado del otro extremo"></span>
+    <span id="estadoPar">Otro extremo: desconectado</span>
+  </div>
+</header>
+
+<div id="avisos" aria-live="polite"></div>
+
+<section id="entrada" class="panel">
+  <label>Tu nombre <input id="nombre" maxlength="32" value="Usuario"></label>
+  <label>Sala <input id="sala" maxlength="32" value="sala1"></label>
+  <button id="btnConectar">Conectar</button>
+</section>
+
+<main id="app" hidden>
+  <section class="panel video">
+    <div class="videos">
+      <div class="caja remoto"><video id="vRemoto" autoplay playsinline></video><span id="etRemoto" class="etiqueta">Sin llamada</span></div>
+      <div class="caja local"><video id="vLocal" autoplay playsinline muted></video><span class="etiqueta">Tú</span></div>
+    </div>
+    <div class="controles">
+      <select id="resolucion" title="Resolución al iniciar la llamada">
+        <option value="480">480p</option><option value="720">720p</option>
+      </select>
+      <button id="btnLlamar" disabled>📞 Llamar</button>
+      <button id="btnColgar" disabled>⏹ Colgar</button>
+      <button id="btnMic" disabled>🎤 Silenciar</button>
+      <button id="btnCam" disabled>📷 Apagar cámara</button>
+    </div>
+    <div id="invitacion" class="invitacion" hidden>
+      <span>📞 Llamada entrante</span>
+      <button id="btnContestar">Contestar</button>
+      <button id="btnRechazar">Rechazar</button>
+    </div>
+  </section>
+
+  <section class="panel chat">
+    <h2>Chat</h2>
+    <div id="mensajes" class="mensajes"></div>
+    <div class="enviar">
+      <input id="texto" placeholder="Escribe un mensaje…" autocomplete="off">
+      <button id="btnEnviar">Enviar</button>
+    </div>
+  </section>
+
+  <section class="panel archivos">
+    <h2>Archivos</h2>
+    <input type="file" id="archivo" multiple>
+    <p class="nota">Se envían por RTCDataChannel en fragmentos de 16 KiB y se verifican con SHA-256.</p>
+    <div id="transferencias"></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
