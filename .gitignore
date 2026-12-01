@@ -1,0 +1,5 @@
+.vagrant/
+# certs/ (se excluye de Git: contiene la clave privada de la CA)
+certs/
+__pycache__/
+*.pyc
